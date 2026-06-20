@@ -1,0 +1,129 @@
+﻿@model IEnumerable<MvcMongoDBTest.Models.Movie>
+
+@{
+    ViewData["Title"] = "Catálogo de Películas";
+
+    int paginaActual = ViewBag.PaginaActual;
+    int totalPaginas = ViewBag.TotalPaginas;
+    string busquedaActual = ViewBag.BusquedaActual;
+}
+
+<style>
+    .movie-card {
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+
+        .movie-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15) !important;
+        }
+
+    .plot-text {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+</style>
+
+<div class="container mt-4 mb-5">
+
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-6">
+            <h1 class="display-6 fw-bold text-primary mb-3 mb-md-0">🎬 Catálogo de Películas</h1>
+        </div>
+        <div class="col-md-6">
+            <form asp-action="Index" method="get" class="d-flex">
+                <input type="text" name="buscar" value="@busquedaActual" class="form-control me-2" placeholder="Buscar por título..." />
+                <button type="submit" class="btn btn-primary">Buscar</button>
+                @if (!string.IsNullOrEmpty(busquedaActual))
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary ms-2">Limpiar</a>
+                }
+            </form>
+        </div>
+    </div>
+
+    @if (ViewBag.TotalResultados > 0)
+    {
+        <p class="text-muted">Mostrando página @paginaActual de @totalPaginas (@ViewBag.TotalResultados resultados)</p>
+    }
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-5">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var movie in Model)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm movie-card border-0 bg-light">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title fw-bold mb-0 text-dark">@movie.Title</h5>
+                                <span class="badge bg-secondary fs-6">@movie.Year</span>
+                            </div>
+
+                            <div class="mb-3">
+                                @if (movie.Genres != null)
+                                {
+                                    foreach (var genre in movie.Genres.Take(3))
+                                    {
+                                        <span class="badge rounded-pill bg-info text-dark me-1">@genre</span>
+                                    }
+                                }
+                                @if (!string.IsNullOrEmpty(movie.Rated))
+                                {
+                                    <span class="badge rounded-pill bg-warning text-dark border border-warning">@movie.Rated</span>
+                                }
+                            </div>
+
+                            <p class="card-text text-muted plot-text">
+                                @(string.IsNullOrEmpty(movie.Plot) ? "Sin sinopsis disponible." : movie.Plot)
+                            </p>
+                        </div>
+
+                        <div class="card-footer bg-transparent border-top-0 pb-3 pt-0">
+                            <a asp-action="Details" asp-route-id="@movie.Id.ToString()" class="btn btn-outline-primary w-100 fw-semibold">
+                                Ver Detalles
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12 text-center py-5">
+                <h3 class="text-muted">No se encontraron películas con ese término.</h3>
+            </div>
+        }
+    </div>
+
+    @if (totalPaginas > 1)
+    {
+        <nav aria-label="Navegación de páginas">
+            <ul class="pagination justify-content-center">
+
+                <li class="page-item @(paginaActual == 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-buscar="@busquedaActual" asp-route-pagina="@(paginaActual - 1)">Anterior</a>
+                </li>
+
+                @{
+                    int inicio = Math.Max(1, paginaActual - 2);
+                    int fin = Math.Min(totalPaginas, paginaActual + 2);
+                }
+
+                @for (int i = inicio; i <= fin; i++)
+                {
+                    <li class="page-item @(i == paginaActual ? "active" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-buscar="@busquedaActual" asp-route-pagina="@i">@i</a>
+                    </li>
+                }
+
+                <li class="page-item @(paginaActual == totalPaginas ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-buscar="@busquedaActual" asp-route-pagina="@(paginaActual + 1)">Siguiente</a>
+                </li>
+
+            </ul>
+        </nav>
+    }
+</div>

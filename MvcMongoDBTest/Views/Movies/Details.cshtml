@@ -1,0 +1,81 @@
+﻿@model MvcMongoDBTest.Models.Movie
+
+@{
+    ViewData["Title"] = "Detalles - " + Model.Title;
+}
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+
+                <div class="card-header bg-primary text-white text-center py-5">
+                    <h1 class="display-5 fw-bolder mb-1">@Model.Title</h1>
+                    <p class="fs-4 mb-0 opacity-75">
+                        <i class="bi bi-calendar-event"></i> Año: @Model.Year
+                    </p>
+                </div>
+
+                <div class="card-body p-5 bg-white">
+
+                    <div class="d-flex justify-content-center flex-wrap gap-2 mb-5">
+                        @if (!string.IsNullOrEmpty(Model.Rated))
+                        {
+                            <span class="badge bg-warning text-dark fs-6 px-4 py-2 border border-warning shadow-sm">
+                                Clasificación: @Model.Rated
+                            </span>
+                        }
+
+                        @if (Model.Genres != null && Model.Genres.Any())
+                        {
+                            foreach (var genre in Model.Genres)
+                            {
+                                <span class="badge bg-info text-dark fs-6 px-3 py-2 shadow-sm">@genre</span>
+                            }
+                        }
+                    </div>
+
+                    <div class="row g-4 mt-2">
+
+                        <div class="col-md-8">
+                            <h4 class="fw-bold text-secondary border-bottom pb-2">🎬 Sinopsis</h4>
+                            <p class="fs-5 lh-lg text-dark mt-3">
+                                @(string.IsNullOrEmpty(Model.Plot) ? "No hay sinopsis disponible para esta película." : Model.Plot)
+                            </p>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="bg-light p-4 rounded-3 border text-center h-100 d-flex flex-column justify-content-center">
+                                <h5 class="fw-bold text-secondary mb-3">⭐ IMDb</h5>
+
+                                @if (Model.Imdb != null)
+                                {
+                                    <div>
+                                        <h2 class="text-success fw-bold mb-0">
+                                            @Model.Imdb.Rating<span class="fs-6 text-muted">/10</span>
+                                        </h2>
+                                        <p class="text-muted small mb-3">Puntuación</p>
+
+                                        <h4 class="text-primary fw-bold mb-0">@Model.Imdb.Votes.ToString("N0")</h4>
+                                        <p class="text-muted small mb-0">Votos</p>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <p class="text-muted fst-italic">Sin calificaciones</p>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-light p-4 border-top-0 text-center">
+                    <a asp-action="Index" class="btn btn-outline-secondary btn-lg px-5 rounded-pill fw-semibold shadow-sm">
+                        ⬅ Volver al Catálogo
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
